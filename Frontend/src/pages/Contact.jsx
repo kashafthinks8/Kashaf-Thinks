@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './Contact.css'
 
 const SOCIALS = [
-  { label: 'Email', href: 'mailto:contact@kashaf.com', handle: 'contact@kashaf.com' },
+  { label: 'Email', href: 'mailto:kashafthinks8@gmail.com', handle: 'kashafthinks8@gmail.com' },
   { label: 'Instagram', href: 'https://www.instagram.com/kashafthinks/', handle: '@kashafthinks' },
 ]
 

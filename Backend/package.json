@@ -14,5 +14,8 @@
     "express-rate-limit": "^7.2.0",
     "helmet": "^7.1.0",
     "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@ljharb/tsconfig": "^0.3.2"
   }
 }
