@@ -1,0 +1,82 @@
+import { useState, useEffect } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import './Navbar.css'
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [session, setSession] = useState(null)
+  const location = useLocation()
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', handler)
+    return () => window.removeEventListener('scroll', handler)
+  }, [])
+
+  useEffect(() => setMenuOpen(false), [location])
+
+  const links = [
+    { to: '/', label: 'Home' },
+    { to: '/about', label: 'About' },
+    { to: '/blog', label: 'Blog' },
+    { to: '/contact', label: 'Contact' },
+  ]
+
+  if (session) {
+    links.push({ to: '/admin', label: 'Dashboard' })
+  } else {
+    links.push({ to: '/login', label: 'Login' })
+  }
+
+  return (
+    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <div className="navbar-inner">
+        <NavLink to="/" className="navbar-logo">
+          <span className="logo-name">Kashaf Thinks</span>
+        </NavLink>
+
+        <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
+          {links.map(({ to, label }) => (
+            <li key={to}>
+              <NavLink to={to} end={to === '/'} className={({ isActive }) => isActive ? 'active' : ''}>
+                <b>{label}</b>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          className={`hamburger ${menuOpen ? 'open' : ''}`}
+          onClick={() => setMenuOpen(v => !v)}
+          aria-label="Toggle menu"
+        >
+          <span /><span /><span />
+        </button>
+      </div>
+
+      {menuOpen && (
+        <div className="mobile-menu">
+          {links.map(({ to, label }) => (
+            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'active' : ''}>
+              {label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </nav>
+  )
+}
