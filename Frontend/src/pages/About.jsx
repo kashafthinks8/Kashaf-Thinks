@@ -47,7 +47,7 @@ export default function About() {
             <p>
               This page is created with the aim to analyze, reflect, and draw parallels between the current state of humanity and our original disposition. If any part of this resonates with you, you are more than welcome to join me on this journey of coming home to our truest, purest selves.
             </p>
-            <div className="bio-stats">
+            {/* <div className="bio-stats">
               <div className="stat">
                 <span className="stat-num">50+</span>
                 <span className="stat-label">Articles published</span>
@@ -60,7 +60,7 @@ export default function About() {
                 <span className="stat-num">15+</span>
                 <span className="stat-label">Books reviewed</span>
               </div>
-            </div>
+            </div> */}
           </div>
         </section>
 
