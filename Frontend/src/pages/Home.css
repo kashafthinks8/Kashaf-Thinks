@@ -375,4 +375,45 @@
   .project-arrow { display: none; }
   .cta-band { padding: 4rem 1.25rem; }
   .cta-inner { flex-direction: column; align-items: flex-start; }
+  .latest-posts-section { padding: 4rem 1.25rem 2.5rem; }
+  .latest-posts-grid { gap: 1.25rem; }
+}
+
+@media (max-width: 480px) {
+  .hero.minimalist-hero {
+    padding: 5rem 1rem 2rem;
+    min-height: auto;
+  }
+  .hero-illustration {
+    max-width: 240px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title-elegant {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .hero-sub-elegant {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+  }
+  .hero-actions {
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .btn-primary,
+  .btn-ghost {
+    font-size: 0.75rem;
+    padding: 0.6rem 1.25rem;
+  }
+  .marquee-item {
+    font-size: 0.7rem;
+    padding: 0 1rem;
+  }
+  .projects-section { padding: 3rem 1rem; }
+  .project-num { display: none; }
+  .project-desc {
+    max-width: 100%;
+  }
+  .cta-band { padding: 3rem 1rem; }
+  .cta-title {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+  }
 }

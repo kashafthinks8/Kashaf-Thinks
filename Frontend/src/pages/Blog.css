@@ -193,5 +193,38 @@
 
 @media (max-width: 768px) {
   .posts-grid { grid-template-columns: 1fr; }
-  .blog { padding-top: 6rem; }
+  .blog { 
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+  .blog-inner {
+    padding: 0 1.25rem;
+  }
+  .blog-categories {
+    gap: 0.35rem;
+  }
+  .category-btn {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .blog-inner {
+    padding: 0 1rem;
+  }
+  .post-card-link {
+    padding: 1.5rem;
+  }
+  .post-title {
+    font-size: 1.1rem;
+  }
+  .blog-categories {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .category-btn {
+    font-size: 0.65rem;
+    padding: 0.3rem 0.6rem;
+  }
 }

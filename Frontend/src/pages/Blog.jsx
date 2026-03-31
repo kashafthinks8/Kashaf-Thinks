@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import './Blog.css'
 
@@ -10,6 +10,7 @@ const DEMO_POSTS = [
 ]
 
 export default function Blog() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [posts, setPosts] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
@@ -45,6 +46,20 @@ export default function Blog() {
     fetchData()
   }, [])
 
+  // Set active category from URL params
+  useEffect(() => {
+    const categorySlug = searchParams.get('category')
+    if (categorySlug) {
+      // Find category by slug and set active category
+      const categoryObj = categories.find(cat => cat.slug === categorySlug)
+      if (categoryObj) {
+        setActiveCategory(categoryObj.name)
+      }
+    } else {
+      setActiveCategory('All')
+    }
+  }, [searchParams, categories])
+
   const getCategoryName = (post) => post.categories?.name || ''
 
   const filtered = activeCategory === 'All'
@@ -73,7 +88,10 @@ export default function Blog() {
         <div className="blog-categories animate-fade-up animate-delay-2">
           <button
             className={`category-btn ${activeCategory === 'All' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('All')}
+            onClick={() => {
+              setActiveCategory('All')
+              setSearchParams({})
+            }}
           >
             All
           </button>
@@ -81,7 +99,10 @@ export default function Blog() {
             <button
               key={cat.id}
               className={`category-btn ${activeCategory === cat.name ? 'active' : ''}`}
-              onClick={() => setActiveCategory(cat.name)}
+              onClick={() => {
+                setActiveCategory(cat.name)
+                setSearchParams({ category: cat.slug })
+              }}
             >
               {cat.name}
             </button>

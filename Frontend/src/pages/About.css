@@ -238,16 +238,55 @@
   .about-bio {
     grid-template-columns: 1fr;
   }
-
   .bio-image-wrap {
     max-width: 220px;
   }
-
   .values-grid {
     grid-template-columns: 1fr;
   }
-
   .timeline::before {
     left: 5.5rem;
+  }
+  .about-inner {
+    gap: 3.5rem;
+  }
+  .about-inner {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .about {
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+  .about-inner {
+    padding: 0 1rem;
+  }
+  .about-title {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: 1rem;
+  }
+  .about-bio {
+    gap: 1.5rem;
+  }
+  .bio-image-placeholder {
+    max-width: 180px;
+    height: 180px;
+    margin: 0 auto;
+  }
+  .bio-text p {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .bio-stats {
+    gap: 1.5rem;
+    justify-content: space-around;
+  }
+  .stat-num {
+    font-size: 2rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
   }
 }

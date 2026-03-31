@@ -137,3 +137,46 @@
   color: var(--text-muted);
   font-style: italic;
 }
+
+@media (max-width: 768px) {
+  .post-page {
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+  .post-page-inner {
+    padding: 0 1.25rem;
+  }
+  .post-page-title {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .post-body {
+    font-size: 0.95rem;
+  }
+  .post-body h2 {
+    font-size: 1.4rem;
+    margin: 2rem 0 0.75rem;
+  }
+  .post-body pre {
+    padding: 1rem;
+    font-size: 0.8rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .post-page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+  }
+  .post-meta {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .post-page-title {
+    font-size: 1.5rem;
+  }
+  .back-link {
+    margin-bottom: 1.5rem;
+  }
+}

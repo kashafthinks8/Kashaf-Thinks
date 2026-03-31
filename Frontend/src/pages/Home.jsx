@@ -5,7 +5,10 @@ import heroImg from '../public/hero-hijabi.png'
 import './Home.css'
 
 const SPECIALTIES = [
-  'Book Reviews', 'Ideas & Insights', 'World Systems & Hidden Mechanisms', 'Self-Mastery'
+  { label: 'Book Reviews', slug: 'book-reviews' },
+  { label: 'Ideas & Insights', slug: 'ideas-and-insights' },
+  { label: 'World Systems & Hidden Mechanisms', slug: 'world-systems-hidden-mechanisms' },
+  { label: 'Self-Mastery', slug: 'self-mastery' },
 ]
 
 function formatDate(dateStr) {
@@ -57,14 +60,18 @@ export default function Home() {
       <div className="marquee-wrap">
         <div className="marquee-track" ref={marqRef}>
           {[...SPECIALTIES, ...SPECIALTIES].map((s, i) => (
-            <span key={i} className="marquee-item">
-              <span className="marquee-dot">◆</span> {s}
-            </span>
+            <Link
+              key={i}
+              to={`/blog?category=${s.slug}`}
+              className="marquee-item"
+            >
+              <span className="marquee-dot">◆</span> {s.label}
+            </Link>
           ))}
         </div>
       </div>
 
-      {/* Latest Posts */}
+      {/* Latest Posts  
       {!postsLoading && latestPosts.length > 0 && (
         <section className="latest-posts-section">
           <div className="section-header">
@@ -97,7 +104,7 @@ export default function Home() {
             <Link to="/blog" className="btn-ghost">View All Posts →</Link>
           </div>
         </section>
-      )}
+      )} */}
 
       {/* CTA Band */}
       <section className="cta-band">

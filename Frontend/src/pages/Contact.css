@@ -302,8 +302,47 @@
   }
 }
 
+@media (max-width: 768px) {
+  .contact {
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+  .contact-inner {
+    padding: 0 1.25rem;
+  }
+  .contact-title {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+
 @media (max-width: 600px) {
   .contact { padding-top: 6rem; }
   .contact-form-wrap { padding: 1.5rem; }
   .form-row { grid-template-columns: 1fr; }
+  .contact-grid {
+    gap: 2rem;
+  }
+  .contact-title {
+    font-size: 1.75rem;
+  }
+  .contact-sub {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-inner {
+    padding: 0 1rem;
+  }
+  .contact-form-wrap {
+    padding: 1.25rem;
+  }
+  .form-field input,
+  .form-field textarea {
+    font-size: 16px;
+  }
+  .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
 }
