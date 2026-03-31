@@ -62,13 +62,13 @@ export default function Blog() {
     <div className="blog">
       <div className="blog-inner">
 
-        <header className="blog-header animate-fade-up">
+        {/* <header className="blog-header animate-fade-up">
           <span className="section-label">Writing</span>
           <h1 className="blog-title">The Mental Laboratory</h1>
           <p className="blog-sub">
             A space to reflect and experiment with ideas pertaining to human nature.
           </p>
-        </header>
+        </header> */}
 
         <div className="blog-categories animate-fade-up animate-delay-2">
           <button
