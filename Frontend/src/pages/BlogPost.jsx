@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 import './BlogPost.css'
 
 export default function BlogPost() {
@@ -10,11 +11,17 @@ export default function BlogPost() {
   useEffect(() => {
     async function fetchPost() {
       try {
-        const res = await fetch(`/api/posts/${slug}`)
-        if (!res.ok) throw new Error('Post not found')
-        const data = await res.json()
+        const { data, error } = await supabase
+          .from('posts')
+          .select('*')
+          .eq('slug', slug)
+          .eq('published', true)
+          .single()
+
+        if (error) throw error
         setPost(data)
-      } catch {
+      } catch (err) {
+        console.error('Failed to fetch post:', err.message)
         setPost(null)
       } finally {
         setLoading(false)
@@ -23,7 +30,11 @@ export default function BlogPost() {
     fetchPost()
   }, [slug])
 
-  if (loading) return <div className="post-page loading"><div className="loading-spinner" /></div>
+  if (loading) return (
+    <div className="post-page loading">
+      <div className="loading-spinner" />
+    </div>
+  )
 
   if (!post) return (
     <div className="post-page not-found">
@@ -39,9 +50,7 @@ export default function BlogPost() {
 
         <header className="post-page-header animate-fade-up animate-delay-1">
           <div className="post-meta">
-            <span className="post-category">
-              {(Array.isArray(post.categories) ? post.categories[0]?.name : post.categories?.name) || 'Uncategorized'}
-            </span>
+            <span className="post-category">{post.category}</span>
             <span className="post-date">{formatDate(post.published_at || post.created_at)}</span>
             <span className="post-read-time">{post.read_time || '5 min read'}</span>
           </div>

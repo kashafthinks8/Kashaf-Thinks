@@ -1,66 +1,89 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 import './Blog.css'
 
-const CATEGORIES = ['All', 'Book Reviews', 'Ideas and Insights', 'World Systems & Hidden Mechanisms', 'Self-Mastery']
+const DEMO_POSTS = [
+  { id: 1, slug: 'why-we-catastrophise', title: 'Why We Catastrophise — And How to Gently Interrupt It', excerpt: 'Our minds are wired for worst-case scenarios. Understanding why can be the first step toward relief.', categories: { name: 'Self-Mastery' }, read_time: '6 min read', published_at: '2024-03-10' },
+  { id: 2, slug: 'world-systems', title: 'The Hidden Architecture of Power', excerpt: 'How systems shape behaviour — and what we can do about it.', categories: { name: 'World Systems & Hidden Mechanisms' }, read_time: '8 min read', published_at: '2024-02-18' },
+  { id: 3, slug: 'book-review-thinking-fast', title: 'Thinking, Fast and Slow — A Review', excerpt: 'Kahneman\'s landmark work on how two systems govern every decision we make.', categories: { name: 'Book Reviews' }, read_time: '5 min read', published_at: '2024-01-28' },
+]
 
 export default function Blog() {
   const [posts, setPosts] = useState([])
+  const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [activeCategory, setActiveCategory] = useState('All')
 
   useEffect(() => {
-    async function fetchPosts() {
+    async function fetchData() {
       try {
-        const res = await fetch('/api/posts')
-        if (!res.ok) throw new Error('Failed to fetch posts')
-        const data = await res.json()
-        setPosts(data)
+        // Fetch categories for filter buttons
+        const { data: catData } = await supabase
+          .from('categories')
+          .select('id, name, slug')
+          .order('name')
+
+        setCategories(catData || [])
+
+        // Fetch published posts with joined category name
+        const { data: postData, error } = await supabase
+          .from('posts')
+          .select('id, title, slug, excerpt, read_time, published_at, created_at, categories ( name, slug )')
+          .eq('published', true)
+          .order('published_at', { ascending: false })
+
+        if (error) throw error
+        setPosts(postData && postData.length > 0 ? postData : DEMO_POSTS)
       } catch (err) {
-        setError(err.message)
-        // Fallback demo posts
+        console.error('Failed to fetch posts:', err.message)
         setPosts(DEMO_POSTS)
       } finally {
         setLoading(false)
       }
     }
-    fetchPosts()
+    fetchData()
   }, [])
+
+  const getCategoryName = (post) => post.categories?.name || ''
 
   const filtered = activeCategory === 'All'
     ? posts
-    : posts.filter(p => {
-        const catName = (Array.isArray(p.categories) ? p.categories[0]?.name : p.categories?.name) || p.category;
-        return catName?.trim().toLowerCase() === activeCategory.trim().toLowerCase();
-      })
+    : posts.filter(p => getCategoryName(p) === activeCategory)
 
   if (loading) return (
     <div className="blog blog-loading">
       <div className="loading-spinner" />
-      <p>Loading posts…</p>
+      <p>Loading…</p>
     </div>
   )
 
   return (
     <div className="blog">
       <div className="blog-inner">
-        {/* <header className="blog-header animate-fade-up">
-          <span className="section-label">Blog</span>
-          <h1 className="blog-title">
-            Exploring ideas,<br />
-            <em>sharing discoveries.</em>
-          </h1>
-        </header> */}
+
+        <header className="blog-header animate-fade-up">
+          <span className="section-label">Writing</span>
+          <h1 className="blog-title">The Mental Laboratory</h1>
+          <p className="blog-sub">
+            A space to reflect and experiment with ideas pertaining to human nature.
+          </p>
+        </header>
 
         <div className="blog-categories animate-fade-up animate-delay-2">
-          {CATEGORIES.map(cat => (
+          <button
+            className={`category-btn ${activeCategory === 'All' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('All')}
+          >
+            All
+          </button>
+          {categories.map(cat => (
             <button
-              key={cat}
-              className={`category-btn ${activeCategory === cat ? 'active' : ''}`}
-              onClick={() => setActiveCategory(cat)}
+              key={cat.id}
+              className={`category-btn ${activeCategory === cat.name ? 'active' : ''}`}
+              onClick={() => setActiveCategory(cat.name)}
             >
-              {cat}
+              {cat.name}
             </button>
           ))}
         </div>
@@ -75,16 +98,14 @@ export default function Blog() {
               <article key={post.id} className="post-card animate-fade-up" style={{ animationDelay: `${i * 0.08}s` }}>
                 <Link to={`/blog/${post.slug}`} className="post-card-link">
                   <div className="post-meta">
-                    <span className="post-category">
-                      {(Array.isArray(post.categories) ? post.categories[0]?.name : post.categories?.name) || post.category}
-                    </span>
+                    <span className="post-category">{getCategoryName(post)}</span>
                     <span className="post-date">{formatDate(post.published_at || post.created_at)}</span>
                   </div>
                   <h2 className="post-title">{post.title}</h2>
                   <p className="post-excerpt">{post.excerpt}</p>
                   <div className="post-footer">
                     <span className="post-read-time">{post.read_time || '5 min read'}</span>
-                    <span className="post-arrow">→</span>
+                    <span className="post-arrow">Read →</span>
                   </div>
                 </Link>
               </article>
@@ -96,16 +117,7 @@ export default function Blog() {
   )
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+function formatDate(d) {
+  if (!d) return ''
+  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
-
-const DEMO_POSTS = [
-  { id: 1, slug: 'atomic-habits-review', title: 'Atomic Habits: Tiny Changes, Remarkable Results', excerpt: 'James Clear\'s masterpiece on building better habits through small, incremental improvements.', category: 'Book Reviews', read_time: '8 min read', published_at: '2024-03-01' },
-  { id: 2, slug: 'consciousness-emergence', title: 'The Emergence of Consciousness in Complex Systems', excerpt: 'Exploring how consciousness might arise from complex interactions in biological and artificial systems.', category: 'Ideas and Insights', read_time: '12 min read', published_at: '2024-02-15' },
-  { id: 3, slug: 'financial-systems-hidden', title: 'Hidden Mechanisms in Global Financial Systems', excerpt: 'Uncovering the invisible forces that shape economic behavior and market dynamics.', category: 'World Systems & Hidden Mechanisms', read_time: '15 min read', published_at: '2024-02-01' },
-  { id: 4, slug: 'mindfulness-practice', title: 'Building a Daily Mindfulness Practice', excerpt: 'Practical steps for cultivating present-moment awareness in our fast-paced world.', category: 'Self-Mastery', read_time: '6 min read', published_at: '2024-01-20' },
-  { id: 5, slug: 'sapiens-review', title: 'Sapiens: A Brief History of Humankind', excerpt: 'Yuval Noah Harari\'s sweeping narrative of how Homo sapiens came to dominate the planet.', category: 'Book Reviews', read_time: '10 min read', published_at: '2024-01-10' },
-  { id: 6, slug: 'cognitive-biases-daily', title: 'How Cognitive Biases Shape Our Daily Decisions', excerpt: 'Understanding the mental shortcuts that influence our thinking and behavior patterns.', category: 'Ideas and Insights', read_time: '9 min read', published_at: '2024-01-05' },
-]

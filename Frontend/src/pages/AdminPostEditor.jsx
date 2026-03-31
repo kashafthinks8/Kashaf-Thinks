@@ -15,6 +15,7 @@ export default function AdminPostEditor() {
     excerpt: '',
     content: '',
     category_id: '',
+    read_time: '',
     published: false
   })
   const [loading, setLoading] = useState(false)
@@ -23,22 +24,45 @@ export default function AdminPostEditor() {
   useEffect(() => {
     async function init() {
       try {
-        // ✅ Fetch categories
+        // Check auth
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!session) {
+          navigate('/login')
+          return
+        }
+
+        // Fetch categories
         const { data: catData } = await supabase
           .from('categories')
           .select('*')
+          .order('name')
 
         setCategories(catData || [])
 
+        // Set default category
         if (catData?.length > 0 && !isEdit) {
-          setFormData(prev => ({
-            ...prev,
-            category_id: catData[0].id
-          }))
+          setFormData(prev => ({ ...prev, category_id: catData[0].id }))
         }
 
+        // If editing, fetch existing post
         if (isEdit) {
-          await fetchPost(catData || [])
+          const { data: post, error } = await supabase
+            .from('posts')
+            .select('*')
+            .eq('id', id)
+            .single()
+
+          if (error) throw error
+
+          setFormData({
+            title: post.title || '',
+            slug: post.slug || '',
+            excerpt: post.excerpt || '',
+            content: post.content || '',
+            category_id: post.category_id || catData?.[0]?.id || '',
+            read_time: post.read_time || '',
+            published: post.published || false
+          })
         }
       } catch (err) {
         console.error(err)
@@ -49,55 +73,18 @@ export default function AdminPostEditor() {
     init()
   }, [id])
 
-  const fetchPost = async (catData) => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-
-      const res = await fetch('/api/posts/admin', {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`
-        }
-      })
-
-      const allPosts = await res.json()
-      const post = allPosts.find(p => p.id === id)
-
-      if (post) {
-        const detailRes = await fetch(`/api/posts/${post.slug}`)
-        const fullPost = await detailRes.json()
-
-        // ✅ Map category slug → category_id
-        const categoriesData = Array.isArray(fullPost.categories) ? fullPost.categories[0] : fullPost.categories;
-        const matchedCategory = catData.find(
-          cat => cat.slug === categoriesData?.slug
-        )
-
-        setFormData({
-          title: fullPost.title || '',
-          slug: fullPost.slug || '',
-          excerpt: fullPost.excerpt || '',
-          content: fullPost.content || '',
-          category_id: matchedCategory?.id || '',
-          published: fullPost.published || false
-        })
-      }
-    } catch (err) {
-      console.error(err)
-    }
-  }
-
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
-
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }))
 
-    // Auto-generate slug (only when creating)
+    // Auto-generate slug from title (only when creating)
     if (name === 'title' && !isEdit) {
       setFormData(prev => ({
         ...prev,
+        title: value,
         slug: value
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
@@ -111,34 +98,31 @@ export default function AdminPostEditor() {
     setLoading(true)
 
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-
-      // ✅ Convert category_id → category_slug
-      const selectedCategory = categories.find(
-        cat => cat.id === formData.category_id
-      )
-
       const payload = {
-        ...formData,
-        category_slug: selectedCategory?.slug
+        title: formData.title,
+        slug: formData.slug,
+        excerpt: formData.excerpt,
+        content: formData.content,
+        category_id: formData.category_id,
+        read_time: formData.read_time,
+        published: formData.published,
+        published_at: formData.published ? new Date().toISOString() : null,
       }
 
-      delete payload.category_id
+      let error
 
-      const url = isEdit ? `/api/posts/${id}` : '/api/posts'
-      const method = isEdit ? 'PUT' : 'POST'
+      if (isEdit) {
+        ;({ error } = await supabase
+          .from('posts')
+          .update(payload)
+          .eq('id', id))
+      } else {
+        ;({ error } = await supabase
+          .from('posts')
+          .insert([payload]))
+      }
 
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`
-        },
-        body: JSON.stringify(payload)
-      })
-
-      if (!res.ok) throw new Error('Failed to save post')
-
+      if (error) throw error
       navigate('/admin')
     } catch (err) {
       alert(err.message)
@@ -160,10 +144,7 @@ export default function AdminPostEditor() {
             {formData.title || 'Untitled Post'}
           </p>
         </div>
-        <button
-          onClick={() => navigate('/admin')}
-          className="btn-ghost"
-        >
+        <button onClick={() => navigate('/admin')} className="btn-ghost">
           Cancel
         </button>
       </div>
@@ -180,7 +161,6 @@ export default function AdminPostEditor() {
               required
             />
           </div>
-
           <div className="form-group flex-1">
             <label>Slug</label>
             <input
@@ -208,7 +188,15 @@ export default function AdminPostEditor() {
               ))}
             </select>
           </div>
-
+          <div className="form-group flex-1">
+            <label>Read Time</label>
+            <input
+              name="read_time"
+              value={formData.read_time}
+              onChange={handleChange}
+              placeholder="e.g. 5 min read"
+            />
+          </div>
           <div className="form-group checkbox-group">
             <label className="checkbox-label">
               <input
@@ -234,14 +222,14 @@ export default function AdminPostEditor() {
         </div>
 
         <div className="form-group">
-          <label>Content</label>
+          <label>Content (HTML)</label>
           <textarea
             name="content"
             value={formData.content}
             onChange={handleChange}
             rows={15}
             className="content-area"
-            placeholder="Write your post..."
+            placeholder="<p>Write your post content here...</p>"
             required
           />
         </div>
@@ -252,11 +240,7 @@ export default function AdminPostEditor() {
             className="btn-primary large"
             disabled={loading}
           >
-            {loading
-              ? 'Saving...'
-              : isEdit
-                ? 'Update Post'
-                : 'Publish Post'}
+            {loading ? 'Saving...' : isEdit ? 'Update Post' : 'Publish Post'}
           </button>
         </div>
       </form>

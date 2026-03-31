@@ -21,14 +21,13 @@ export default function AdminDashboard() {
         return
       }
 
-      const res = await fetch('/api/posts/admin', {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
-      if (!res.ok) throw new Error('Failed to fetch posts')
-      const data = await res.json()
-      setPosts(data)
+      const { data, error } = await supabase
+        .from('posts')
+        .select('id, title, slug, published, created_at, categories ( name, slug )')
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      setPosts(data || [])
     } catch (err) {
       setError(err.message)
     } finally {
@@ -40,15 +39,12 @@ export default function AdminDashboard() {
     if (!window.confirm('Are you sure you want to delete this post?')) return
 
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch(`/api/posts/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
-      if (!res.ok) throw new Error('Failed to delete post')
-      
+      const { error } = await supabase
+        .from('posts')
+        .delete()
+        .eq('id', id)
+
+      if (error) throw error
       setPosts(posts.filter(p => p.id !== id))
     } catch (err) {
       alert(err.message)
