@@ -15,6 +15,7 @@ export default function Blog() {
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeCategory, setActiveCategory] = useState('All')
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     async function fetchData() {
@@ -66,6 +67,10 @@ export default function Blog() {
     ? posts
     : posts.filter(p => getCategoryName(p) === activeCategory)
 
+  const searched = filtered.filter(p => 
+    p.title.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
   if (loading) return (
     <div className="blog blog-loading">
       <div className="loading-spinner" />
@@ -85,37 +90,51 @@ export default function Blog() {
           </p>
         </header> */}
 
-        <div className="blog-categories animate-fade-up animate-delay-2">
-          <button
-            className={`category-btn ${activeCategory === 'All' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveCategory('All')
-              setSearchParams({})
-            }}
-          >
-            All
-          </button>
-          {categories.map(cat => (
+        <div className="blog-controls animate-fade-up animate-delay-2">
+          <input
+            type="text"
+            className="blog-search"
+            placeholder="Search articles by title…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+
+          <div className="blog-categories">
             <button
-              key={cat.id}
-              className={`category-btn ${activeCategory === cat.name ? 'active' : ''}`}
+              className={`category-btn ${activeCategory === 'All' ? 'active' : ''}`}
               onClick={() => {
-                setActiveCategory(cat.name)
-                setSearchParams({ category: cat.slug })
+                setActiveCategory('All')
+                setSearchParams({})
               }}
             >
-              {cat.name}
+              All
             </button>
-          ))}
+            {categories.map(cat => (
+              <button
+                key={cat.id}
+                className={`category-btn ${activeCategory === cat.name ? 'active' : ''}`}
+                onClick={() => {
+                  setActiveCategory(cat.name)
+                  setSearchParams({ category: cat.slug })
+                }}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
         </div>
 
         {filtered.length === 0 ? (
           <div className="blog-empty">
             <p>No posts in this category yet.</p>
           </div>
+        ) : searched.length === 0 ? (
+          <div className="blog-empty">
+            <p>No articles match your search.</p>
+          </div>
         ) : (
           <div className="posts-grid">
-            {filtered.map((post, i) => (
+            {searched.map((post, i) => (
               <article key={post.id} className="post-card animate-fade-up" style={{ animationDelay: `${i * 0.08}s` }}>
                 <Link to={`/blog/${post.slug}`} className="post-card-link">
                   <div className="post-meta">

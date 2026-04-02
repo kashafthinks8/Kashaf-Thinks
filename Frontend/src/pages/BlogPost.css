@@ -85,6 +85,7 @@
 }
 
 .post-page-excerpt {
+  font-family: 'Lora', serif;
   font-size: 1.1rem;
   color: var(--text-muted);
   line-height: 1.7;

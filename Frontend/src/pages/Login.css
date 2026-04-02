@@ -25,6 +25,7 @@
 }
 
 .login-subtitle {
+  font-family: 'Lora', serif;
   font-size: 0.95rem;
   color: var(--text-muted);
   margin-bottom: 2rem;
@@ -77,6 +78,37 @@
 
 .form-group input::placeholder {
   color: var(--text-dim);
+}
+
+.password-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field-wrap input {
+  width: 100%;
+  padding-right: 2.75rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.password-toggle:hover {
+  color: var(--text);
 }
 
 .login-btn {
