@@ -31,7 +31,7 @@ export default function Blog() {
         // Fetch published posts with joined category name
         const { data: postData, error } = await supabase
           .from('posts')
-          .select('id, title, slug, excerpt, read_time, published_at, created_at, categories ( name, slug )')
+          .select('id, title, slug, excerpt, read_time, published_at, created_at, thumbnail_url, media_type, categories ( name, slug )')
           .eq('published', true)
           .order('published_at', { ascending: false })
 
@@ -137,15 +137,31 @@ export default function Blog() {
             {searched.map((post, i) => (
               <article key={post.id} className="post-card animate-fade-up" style={{ animationDelay: `${i * 0.08}s` }}>
                 <Link to={`/blog/${post.slug}`} className="post-card-link">
-                  <div className="post-meta">
-                    <span className="post-category">{getCategoryName(post)}</span>
-                    <span className="post-date">{formatDate(post.published_at || post.created_at)}</span>
-                  </div>
+                  {post.thumbnail_url && (
+                    <div className="post-card-visual">
+                      {post.media_type === 'video' ? (
+                        <div className="video-thumbnail-container">
+                          <video src={post.thumbnail_url} preload="metadata" />
+                          <div className="play-overlay">
+                            <span className="play-icon">▶</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <img src={post.thumbnail_url} alt={post.title} loading="lazy" />
+                      )}
+                    </div>
+                  )}
+                  <div className="post-card-content">
+                    <div className="post-meta">
+                      <span className="post-category">{getCategoryName(post)}</span>
+                      <span className="post-date">{formatDate(post.published_at || post.created_at)}</span>
+                    </div>
                   <h2 className="post-title">{post.title}</h2>
                   <p className="post-excerpt">{post.excerpt}</p>
                   <div className="post-footer">
                     <span className="post-read-time">{post.read_time || '5 min read'}</span>
                     <span className="post-arrow">Read →</span>
+                  </div>
                   </div>
                 </Link>
               </article>

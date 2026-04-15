@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { uploadToSupabase } from '../lib/storage'
 import './AdminPostEditor.css'
 
 export default function AdminPostEditor() {
@@ -16,10 +17,14 @@ export default function AdminPostEditor() {
     content: '',
     category_id: '',
     read_time: '',
-    published: false
+    published: false,
+    thumbnail_url: '',
+    media_type: 'image'
   })
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
+  const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState('')
 
   useEffect(() => {
     async function init() {
@@ -58,6 +63,8 @@ export default function AdminPostEditor() {
             title: post.title || '',
             slug: post.slug || '',
             excerpt: post.excerpt || '',
+            thumbnail_url: post.thumbnail_url || '',
+            media_type: post.media_type || 'image',
             content: post.content || '',
             category_id: post.category_id || catData?.[0]?.id || '',
             read_time: post.read_time || '',
@@ -93,6 +100,33 @@ export default function AdminPostEditor() {
     }
   }
 
+  const handleMediaUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setUploading(true)
+      setUploadProgress('Uploading to Supabase Storage...')
+
+      const result = await uploadToSupabase(file)
+
+      setFormData(prev => ({
+        ...prev,
+        thumbnail_url: result.url,
+        media_type: file.type.split('/')[0] // 'image' or 'video'
+      }))
+
+      setUploadProgress('')
+      alert('Media uploaded successfully!')
+    } catch (error) {
+      console.error('Upload failed:', error)
+      setUploadProgress('')
+      alert(`Upload failed: ${error.message}`)
+    } finally {
+      setUploading(false)
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
@@ -107,6 +141,8 @@ export default function AdminPostEditor() {
         read_time: formData.read_time,
         published: formData.published,
         published_at: formData.published ? new Date().toISOString() : null,
+        thumbnail_url: formData.thumbnail_url,
+        media_type: formData.media_type
       }
 
       let error
@@ -207,6 +243,30 @@ export default function AdminPostEditor() {
               />
               Published
             </label>
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label>Media (Image or Video)</label>
+          <div className="media-upload-container">
+            <input
+              type="file"
+              accept="image/*,video/*"
+              onChange={handleMediaUpload}
+              disabled={uploading}
+              className="media-input"
+            />
+            {uploading && <p className="upload-status">{uploadProgress}</p>}
+            {formData.thumbnail_url && (
+              <div className="media-preview">
+                <p className="preview-label">
+                  {formData.media_type === 'image' ? '📷 Image' : '🎥 Video'} uploaded:
+                </p>
+                <p className="preview-url" title={formData.thumbnail_url}>
+                  {formData.thumbnail_url.split('/').pop()}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

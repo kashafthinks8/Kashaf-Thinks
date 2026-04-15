@@ -102,3 +102,63 @@
     gap: 2rem;
   }
 }
+
+.media-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.media-input {
+  padding: 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.media-input:hover:not(:disabled) {
+  border-color: var(--accent);
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.media-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.upload-status {
+  font-size: 0.9rem;
+  color: var(--accent);
+  margin: 0;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.media-preview {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.preview-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.preview-url {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

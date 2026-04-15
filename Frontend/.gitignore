@@ -1,3 +1,6 @@
 .env
 node_modules
 .env.local
+
+IMAGEKIT_SETUP.md
+supabase_edge_function.js
