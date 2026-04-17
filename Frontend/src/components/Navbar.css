@@ -5,15 +5,14 @@
   right: 0;
   z-index: 100;
   padding: 1.25rem 0;
-  transition: background 0.4s var(--ease-out), border-color 0.4s, backdrop-filter 0.4s;
+  transition: background 0.4s var(--ease-out), border-color 0.4s, backdrop-filter 0.4s, transform 0.4s var(--ease-out), opacity 0.4s var(--ease-out);
   border-bottom: 1px solid transparent;
 }
 
-.navbar.scrolled {
-  background: rgba(10, 10, 8, 0.85);
-  backdrop-filter: blur(16px);
-  border-color: var(--border);
-  padding: 0.85rem 0;
+.navbar.hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .navbar-inner {
@@ -170,9 +169,7 @@
   .navbar {
     padding: 1rem 0;
   }
-  .navbar.scrolled {
-    padding: 0.75rem 0;
-  }
+
   .navbar-inner {
     padding: 0 1rem;
     gap: 1rem;

@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import './Navbar.css'
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [session, setSession] = useState(null)
   const location = useLocation()
@@ -22,8 +22,17 @@ export default function Navbar() {
   }, [])
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', handler)
+    let lastScrollY = window.scrollY
+    const handler = () => {
+      const currentScrollY = window.scrollY
+      if (currentScrollY > 40 && currentScrollY > lastScrollY) {
+        setHidden(true)
+      } else {
+        setHidden(false)
+      }
+      lastScrollY = currentScrollY
+    }
+    window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
@@ -43,7 +52,7 @@ export default function Navbar() {
   }
 
   return (
-    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+    <nav className={`navbar ${hidden ? 'hidden' : ''}`}>
       <div className="navbar-inner">
         <NavLink to="/" className="navbar-logo">
           <span className="logo-name">Kashaf Thinks</span>

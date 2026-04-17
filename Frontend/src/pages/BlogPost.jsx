@@ -61,17 +61,17 @@ export default function BlogPost() {
         {post.thumbnail_url && (
           <div className="post-page-hero animate-fade-up animate-delay-2">
             {post.media_type === 'video' ? (
-              <video 
-                src={post.thumbnail_url} 
-                controls 
+              <video
+                src={post.thumbnail_url}
+                controls
                 className="post-hero-video"
-                poster={post.thumbnail_url + '#t=0.1'} 
+                poster={post.thumbnail_url + '#t=0.1'}
               />
             ) : (
-              <img 
-                src={post.thumbnail_url} 
-                alt={post.title} 
-                className="post-hero-image" 
+              <img
+                src={post.thumbnail_url}
+                alt={post.title}
+                className="post-hero-image"
               />
             )}
           </div>
