@@ -186,3 +186,95 @@
     padding: 0.65rem 0;
   }
 }
+
+/* Blog Post Page Specific Navbar Styling (Hamburger on all screen sizes) */
+.blog-post-nav .navbar-links,
+.blog-post-nav .navbar-cta {
+  display: none !important;
+}
+
+.blog-post-nav .hamburger {
+  display: flex !important;
+}
+
+/* On desktop and tablet, make it a neat absolute-positioned card emerging from the hamburger */
+@media (min-width: 769px) {
+  .blog-post-nav .mobile-menu {
+    position: absolute !important;
+    top: 100% !important;
+    right: max(2rem, calc((100% - 1200px) / 2 + 2rem)) !important;
+    width: 220px !important;
+    border-radius: 8px !important;
+    background: rgba(240, 230, 218, 0.98) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+    padding: 1.25rem 1.5rem !important;
+    gap: 0.25rem !important;
+  }
+
+  .blog-post-nav .mobile-menu a {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 1.05rem !important;
+    font-weight: 500 !important;
+    color: var(--text) !important;
+    border-bottom: 1px solid rgba(139, 125, 107, 0.1) !important;
+    padding: 0.75rem 0 !important;
+    text-align: right !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .blog-post-nav .mobile-menu a:last-child {
+    border-bottom: none !important;
+  }
+
+  .blog-post-nav .mobile-menu a:hover,
+  .blog-post-nav .mobile-menu a.active {
+    color: var(--accent) !important;
+  }
+}
+
+/* On mobile, keep it full width but colored to match the letter aesthetic */
+@media (max-width: 768px) {
+  .blog-post-nav .mobile-menu {
+    background: rgba(240, 230, 218, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    border-top: 1px solid var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06) !important;
+    padding: 1.5rem 3rem 2rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .blog-post-nav .mobile-menu a {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 1.15rem !important;
+    font-weight: 500 !important;
+    color: var(--text) !important;
+    border-bottom: 1px solid rgba(139, 125, 107, 0.1) !important;
+    padding: 0.9rem 0 !important;
+    text-align: center !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .blog-post-nav .mobile-menu a:hover,
+  .blog-post-nav .mobile-menu a.active {
+    color: var(--accent) !important;
+  }
+}
+
+/* On desktop only, position the elements at the extremes of the screen, completely outside the letter box */
+@media (min-width: 1025px) {
+  .blog-post-nav .navbar-inner {
+    max-width: 100% !important;
+    padding: 0 4.5rem !important;
+  }
+
+  .blog-post-nav .navbar-logo {
+    margin-left: 0 !important;
+  }
+
+  .blog-post-nav .mobile-menu {
+    right: 4.5rem !important;
+  }
+}

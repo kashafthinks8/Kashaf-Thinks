@@ -51,8 +51,10 @@ export default function Navbar() {
     links.push({ to: '/login', label: 'Login' })
   }
 
+  const isBlogPostPage = location.pathname.startsWith('/blog/') && location.pathname !== '/blog';
+
   return (
-    <nav className={`navbar ${hidden ? 'hidden' : ''}`}>
+    <nav className={`navbar ${hidden ? 'hidden' : ''} ${isBlogPostPage ? 'blog-post-nav' : ''}`}>
       <div className="navbar-inner">
         <NavLink to="/" className="navbar-logo">
           <span className="logo-name">Kashaf Thinks</span>

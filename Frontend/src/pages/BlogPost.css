@@ -29,6 +29,39 @@
   padding: 0 2rem;
 }
 
+/* Desktop-only letter/paper styling (placed after base declarations to prevent overrides) */
+@media (min-width: 1025px) {
+  .post-page {
+    background: #f3e6e3;
+    padding-top: 0;
+    padding-bottom: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .post-page-inner {
+    max-width: 950px;
+    width: 100%;
+    background: #f0e6da;
+    border-radius: 0;
+    box-shadow:
+      -4px 0 20px rgba(0, 0, 0, 0.04),
+      4px 0 20px rgba(0, 0, 0, 0.04);
+    padding: 6rem 5rem 4rem;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .post-page-inner .back-link {
+    margin-bottom: 1.5rem;
+  }
+
+  .post-page-inner::before {
+    display: none;
+  }
+}
+
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -46,15 +79,33 @@
 .post-page-header {
   margin-bottom: 3rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.post-page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.5vw, 2.8rem);
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.post-page-excerpt {
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
 }
 
 .post-meta {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: center;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  margin-top: 1.5rem;
 }
 
 .post-category {
@@ -62,26 +113,19 @@
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-glow);
-  border: 1px solid rgba(200,184,154,0.2);
-  padding: 0.2rem 0.6rem;
-  border-radius: 4px;
+  color: var(--text-dim);
+}
+
+.post-meta-separator {
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 
 .post-date, .post-read-time {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
   color: var(--text-dim);
-}
-
-.post-page-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 400;
-  color: var(--text);
-  line-height: 1.15;
-  margin-bottom: 1rem;
 }
 
 .post-page-hero {
@@ -107,9 +151,22 @@
 
 /* Prose */
 .post-body {
+  font-family: 'Lora', serif;
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: 1.05rem;
   line-height: 1.8;
+  font-weight: 400;
+}
+
+.drop-cap {
+  font-size: 2.8em;
+  font-weight: 700;
+  float: left;
+  line-height: 0.8;
+  padding-right: 0.15em;
+  padding-top: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
 }
 
 .post-body p { margin-bottom: 1.5rem; }
@@ -153,6 +210,99 @@
   font-style: italic;
 }
 
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.separator-line {
+  border: none;
+  border-top: 1px solid rgba(75, 85, 70, 0.4);
+  margin: 2rem 0;
+}
+
+.post-highlight {
+  font-family: 'Lora', serif;
+  border-left: 4px solid rgba(100, 85, 70, 0.6);
+  padding-left: 2rem;
+  margin: 2.5rem 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.8;
+}
+
+.author-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.author-info {
+  flex: 1;
+}
+
+.author-name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.author-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.post-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color 0.2s;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  color: var(--accent);
+}
+
+/* Tablet and below — no letter styling, standard full-width layout */
+@media (max-width: 1024px) {
+  .post-page {
+    background: #f0e6da;
+  }
+  .post-page-inner {
+    max-width: 720px;
+    padding: 0 2rem;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .post-page-inner::before {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .post-page {
     padding-top: 6rem;
@@ -185,7 +335,7 @@
     padding-bottom: 1.5rem;
   }
   .post-meta {
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
   .post-page-title {

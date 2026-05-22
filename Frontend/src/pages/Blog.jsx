@@ -159,7 +159,7 @@ export default function Blog() {
                     <h2 className="post-title">{post.title}</h2>
                     <p className="post-excerpt">{post.excerpt}</p>
                     <div className="post-footer">
-                      <span className="post-read-time">{post.read_time || '5 min read'}</span>
+                      <span className="post-read-time">{post.read_time || '5 min read'} mins </span>
                       <span className="post-arrow">Read →</span>
                     </div>
                   </div>

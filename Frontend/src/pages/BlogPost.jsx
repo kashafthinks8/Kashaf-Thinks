@@ -2,6 +2,25 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import './BlogPost.css'
+import authorImg from '../public/profile-pic.png'
+
+function addDropCap(htmlContent) {
+  if (!htmlContent) return htmlContent
+  
+  // If content doesn't have any <p> tags, wrap it
+  let content = htmlContent
+  if (!content.includes('<p')) {
+    content = `<p>${htmlContent}</p>`
+  }
+  
+  // Match opening <p> tag, capture any content up to first letter, then the first letter
+  return content.replace(
+    /(<p[^>]*>)([\s\n]*)([a-zA-Z])/,
+    (match, pTag, whitespace, firstLetter) => {
+      return `${pTag}${whitespace}<span class="drop-cap">${firstLetter}</span>`
+    }
+  )
+}
 
 export default function BlogPost() {
   const { slug } = useParams()
@@ -46,16 +65,19 @@ export default function BlogPost() {
   return (
     <div className="post-page">
       <div className="post-page-inner">
-        <Link to="/blog" className="back-link animate-fade-up">← Blog</Link>
-
+        {/* <Link to="/blog" className="back-link animate-fade-up">← Blog</Link> */}
         <header className="post-page-header animate-fade-up animate-delay-1">
+          <h1 className="post-page-title">{post.title}</h1>
+          <hr className="separator-line" />
+          {post.excerpt && <p className="post-page-excerpt">{post.excerpt}</p>}
+           <hr className="separator-line" />
           <div className="post-meta">
             <span className="post-category">{post.categories?.name}</span>
+            <span className="post-meta-separator">•</span>
             <span className="post-date">{formatDate(post.published_at || post.created_at)}</span>
-            <span className="post-read-time">{post.read_time || '5 min read'}</span>
+            <span className="post-meta-separator">•</span>
+            <span className="post-read-time">{post.read_time || '5 min read'} mins</span>
           </div>
-          <h1 className="post-page-title">{post.title}</h1>
-          {post.excerpt && <p className="post-page-excerpt">{post.excerpt}</p>}
         </header>
 
         {post.thumbnail_url && (
@@ -79,8 +101,41 @@ export default function BlogPost() {
 
         <div
           className="post-body animate-fade-up animate-delay-3"
-          dangerouslySetInnerHTML={{ __html: post.content || '<p>Content coming soon…</p>' }}
+          dangerouslySetInnerHTML={{ __html: addDropCap(post.content) || '<p>Content coming soon…</p>' }}
         />
+
+        {post.highlight && (
+          <blockquote className="post-highlight animate-fade-up animate-delay-3">
+            {post.highlight}
+          </blockquote>
+        )}
+
+        <hr className="separator-line" />
+
+        <div className="post-author animate-fade-up animate-delay-4">
+          <img
+            src={authorImg}
+            alt="Kashaf"
+            className="author-avatar"
+          />
+          <div className="author-info">
+            <h3 className="author-name">Kashaf</h3>
+            <p className="author-subtitle"><i>Researcher of mind , meaning and human nature.</i></p>
+          </div>
+        </div>
+
+        <hr className="separator-line" />
+
+        
+
+        {/* <nav className="post-navigation animate-fade-up animate-delay-5">
+          <div className="nav-prev">
+            <span className="nav-link prev-link">← PREV</span>
+          </div>
+          <div className="nav-next">
+            <span className="nav-link next-link">NEXT →</span>
+          </div>
+        </nav> */}
       </div>
     </div>
   )

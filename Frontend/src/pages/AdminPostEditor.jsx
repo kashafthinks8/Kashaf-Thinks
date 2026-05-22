@@ -15,6 +15,7 @@ export default function AdminPostEditor() {
     slug: '',
     excerpt: '',
     content: '',
+    highlight: '',
     category_id: '',
     read_time: '',
     published: false,
@@ -66,6 +67,7 @@ export default function AdminPostEditor() {
             thumbnail_url: post.thumbnail_url || '',
             media_type: post.media_type || 'image',
             content: post.content || '',
+            highlight: post.highlight || '',
             category_id: post.category_id || catData?.[0]?.id || '',
             read_time: post.read_time || '',
             published: post.published || false
@@ -137,6 +139,7 @@ export default function AdminPostEditor() {
         slug: formData.slug,
         excerpt: formData.excerpt,
         content: formData.content,
+        highlight: formData.highlight,
         category_id: formData.category_id,
         read_time: formData.read_time,
         published: formData.published,
@@ -259,9 +262,18 @@ export default function AdminPostEditor() {
             {uploading && <p className="upload-status">{uploadProgress}</p>}
             {formData.thumbnail_url && (
               <div className="media-preview">
-                <p className="preview-label">
-                  {formData.media_type === 'image' ? '📷 Image' : '🎥 Video'} uploaded:
-                </p>
+                <div className="media-preview-header">
+                  <p className="preview-label">
+                    {formData.media_type === 'image' ? '📷 Image' : '🎥 Video'} uploaded:
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-remove-media"
+                    onClick={() => setFormData(prev => ({ ...prev, thumbnail_url: '', media_type: 'image' }))}
+                  >
+                    ✕ Remove Media
+                  </button>
+                </div>
                 <p className="preview-url" title={formData.thumbnail_url}>
                   {formData.thumbnail_url.split('/').pop()}
                 </p>
@@ -291,6 +303,17 @@ export default function AdminPostEditor() {
             className="content-area"
             placeholder="<p>Write your post content here...</p>"
             required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Highlight Quote (Optional)</label>
+          <textarea
+            name="highlight"
+            value={formData.highlight}
+            onChange={handleChange}
+            rows={3}
+            placeholder="A key quote or highlight to display at the end of the post..."
           />
         </div>
 

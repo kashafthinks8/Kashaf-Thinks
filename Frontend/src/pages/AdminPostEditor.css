@@ -142,6 +142,33 @@
   padding: 1rem;
 }
 
+.media-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.btn-remove-media {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #e57373;
+  border-radius: 6px;
+  background: transparent;
+  color: #e57373;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-remove-media:hover {
+  background: #e57373;
+  color: #fff;
+}
+
 .preview-label {
   font-size: 0.85rem;
   color: var(--text-muted);
